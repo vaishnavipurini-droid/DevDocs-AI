@@ -1,3 +1,4 @@
+
 import os
 import json
 import pandas as pd
@@ -23,124 +24,68 @@ def load_all_documents():
         "csvs": "knowledge_base/csvs"
     }
 
-    # ==========================
+    # Create missing folders automatically
+    for folder in folders.values():
+        os.makedirs(folder, exist_ok=True)
+
     # PDF FILES
-    # ==========================
-
     for file in os.listdir(folders["pdfs"]):
-
-        if file.endswith(".pdf"):
-
-            loader = PyPDFLoader(
-                os.path.join(
-                    folders["pdfs"],
-                    file
-                )
-            )
-
-            docs = loader.load()
+        if file.lower().endswith(".pdf"):
+            path = os.path.join(folders["pdfs"], file)
+            docs = PyPDFLoader(path).load()
 
             for doc in docs:
                 doc.metadata["source"] = file
 
             documents.extend(docs)
 
-    # ==========================
     # TXT FILES
-    # ==========================
-
     for file in os.listdir(folders["txt"]):
-
-        if file.endswith(".txt"):
-
-            loader = TextLoader(
-                os.path.join(
-                    folders["txt"],
-                    file
-                )
-            )
-
-            docs = loader.load()
+        if file.lower().endswith(".txt"):
+            path = os.path.join(folders["txt"], file)
+            docs = TextLoader(path).load()
 
             for doc in docs:
                 doc.metadata["source"] = file
 
             documents.extend(docs)
 
-    # ==========================
     # DOCX FILES
-    # ==========================
-
     for file in os.listdir(folders["docx"]):
-
-        if file.endswith(".docx"):
-
-            loader = Docx2txtLoader(
-                os.path.join(
-                    folders["docx"],
-                    file
-                )
-            )
-
-            docs = loader.load()
+        if file.lower().endswith(".docx"):
+            path = os.path.join(folders["docx"], file)
+            docs = Docx2txtLoader(path).load()
 
             for doc in docs:
                 doc.metadata["source"] = file
 
             documents.extend(docs)
 
-    # ==========================
     # JSON FILES
-    # ==========================
-
     for file in os.listdir(folders["jsons"]):
+        if file.lower().endswith(".json"):
+            path = os.path.join(folders["jsons"], file)
 
-        if file.endswith(".json"):
-
-            with open(
-                os.path.join(
-                    folders["jsons"],
-                    file
-                ),
-                "r",
-                encoding="utf-8"
-            ) as f:
-
+            with open(path, "r", encoding="utf-8") as f:
                 data = json.load(f)
 
-                documents.append(
-                    Document(
-                        page_content=json.dumps(
-                            data,
-                            indent=2
-                        ),
-                        metadata={
-                            "source": file
-                        }
-                    )
-                )
-
-    # ==========================
-    # CSV FILES
-    # ==========================
-
-    for file in os.listdir(folders["csvs"]):
-
-        if file.endswith(".csv"):
-
-            df = pd.read_csv(
-                os.path.join(
-                    folders["csvs"],
-                    file
+            documents.append(
+                Document(
+                    page_content=json.dumps(data, indent=2),
+                    metadata={"source": file}
                 )
             )
+
+    # CSV FILES
+    for file in os.listdir(folders["csvs"]):
+        if file.lower().endswith(".csv"):
+            path = os.path.join(folders["csvs"], file)
+            df = pd.read_csv(path)
 
             documents.append(
                 Document(
                     page_content=df.to_string(),
-                    metadata={
-                        "source": file
-                    }
+                    metadata={"source": file}
                 )
             )
 
