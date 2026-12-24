@@ -1,0 +1,39 @@
+# Virtual Environment
+venv/
+
+# Secrets
+.env
+
+# Python Cache
+__pycache__/
+*.pyc
+
+# VS Code
+.vscode/
+
+# Logs
+logs/
+
+
+# Frontend
+node_modules/
+dist/
+
+# OS Files
+.DS_Store
+# Generated vector database
+vector_store/
+
+# Chat history database
+backend/memory/chat_history.db
+
+# Uploaded/private knowledge-base documents
+knowledge_base/*
+!knowledge_base/.gitkeep
+
+# Python cache
+__pycache__/
+*.py[cod]
+# Backup and test files
+frontend/backup_documents/
+test_gemini.py
