@@ -15,38 +15,52 @@ router = APIRouter()
 def ingest_website(url: str):
 
     try:
-        # Load existing uploaded documents
+        # 1. Load existing uploaded documents
         docs = load_all_documents()
 
-        # Load website content
+        # 2. Load website content
         website_docs = load_website(url)
+
+        # 3. Print diagnostic information
+        print("\n===== WEBSITE EXTRACTION TEST =====")
+        print("Website URL:", url)
+        print("Website documents:", len(website_docs))
+
+        for doc in website_docs:
+            print("Source:", doc.metadata.get("source"))
+            print("Content preview:", doc.page_content[:300])
+
+        print("==================================\n")
 
         if not website_docs:
             raise ValueError("No content extracted from website")
 
-        # Combine existing documents and website content
+        # 4. Combine uploaded documents and website content
         docs.extend(website_docs)
 
-        # Split documents into chunks
+        # 5. Split documents into chunks
         chunks = split_documents(docs)
 
-        # Generate embeddings
+        # 6. Generate embeddings
         embeddings = get_embeddings()
 
-        # Rebuild FAISS index
+        # 7. Rebuild FAISS vector index
         build_vector_store(chunks, embeddings)
 
-        # Refresh retriever
+        # 8. Refresh retriever
         refresh_retriever()
 
         return {
             "message": "Website indexed successfully",
             "url": url,
             "documents_loaded": len(docs),
+            "website_documents": len(website_docs),
             "chunks_created": len(chunks)
         }
 
     except Exception as e:
+        print("Website Ingestion Error:", str(e))
+
         raise HTTPException(
             status_code=500,
             detail=f"Website indexing failed: {str(e)}"
